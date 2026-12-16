@@ -14,6 +14,8 @@ public class PlayerController : MonoBehaviour
     public float invincibleTime = 1f;
     public float poisonInterval = 1f;
     public Transform respawnPoint;      // optional
+    Vector3 savedCheckpointPosition;
+    bool hasCheckpoint = false;
 
     [Header("Items")]
     public int coins = 0;
@@ -139,7 +141,20 @@ public class PlayerController : MonoBehaviour
     // ---------- Triggers ----------
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Ladder")) ladderCount++;
+        Debug.Log("Player touched: " + other.name);
+
+        if (other.CompareTag("Ladder"))
+            ladderCount++;
+
+        if (other.CompareTag("CheckPoint"))
+        {
+            respawnPoint = other.transform;
+            savedCheckpointPosition = other.transform.position;
+            hasCheckpoint = true;
+
+            Debug.Log("Checkpoint updated: " + other.name);
+            Debug.Log("Saved position: " + savedCheckpointPosition);
+        }
 
         if (other.CompareTag("Dagger"))
         {
@@ -192,7 +207,17 @@ public class PlayerController : MonoBehaviour
         health = maxHealth;
         ladderCount = 0;
         climbing = false;
-        transform.position = respawnPoint != null ? respawnPoint.position : startPos;
+
+        Debug.Log("Has checkpoint: " + hasCheckpoint);
+        Debug.Log("Saved position: " + savedCheckpointPosition);
+
+        transform.position = hasCheckpoint
+            ? savedCheckpointPosition
+            : startPos;
+
         rb.linearVelocity = Vector2.zero;
+        rb.gravityScale = defaultGravity;
+
+        Debug.Log("Player respawned at checkpoint!");
     }
 }

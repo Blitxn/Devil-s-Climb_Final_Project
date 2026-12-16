@@ -15,6 +15,8 @@ public class FriendRescueSequence : MonoBehaviour
         public bool playerSpeaks;
         [TextArea(1, 3)] public string text;
     }
+    [Header("Coin Requirement")]
+    [SerializeField] private int requiredCoins = 15;
 
     [Header("Who is in the scene")]
     [Tooltip("The friend whose head the friend text appears above (e.g. the middle one).")]
@@ -108,26 +110,46 @@ public class FriendRescueSequence : MonoBehaviour
         else friendsCenter.position = transform.position;
     }
 
+    
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (started) return;
 
         bool isPlayer = other.CompareTag(playerTag) ||
-                        (other.transform.parent != null && other.transform.parent.CompareTag(playerTag));
+                        (other.transform.parent != null &&
+                        other.transform.parent.CompareTag(playerTag));
+
         if (!isPlayer) return;
 
-        playerBody = other.attachedRigidbody;
-        if (playerBody == null) playerBody = other.GetComponentInParent<Rigidbody2D>();
-        if (playerBody == null)
+        // Find PlayerController
+        PlayerController player =
+            other.GetComponentInParent<PlayerController>();
+
+        if (player == null) return;
+
+        // Check coin requirement
+        if (player.coins < requiredCoins)
         {
-            Debug.LogWarning("FriendRescue: player entered the trigger but no Rigidbody2D was found.");
+            Debug.Log("You need " + requiredCoins +
+                    " coins to rescue your friends! You have " +
+                    player.coins + " coins.");
+
             return;
         }
 
-        Debug.Log("FriendRescue: player entered the trigger, starting.");
+        playerBody = other.attachedRigidbody;
+
+        if (playerBody == null)
+            playerBody = other.GetComponentInParent<Rigidbody2D>();
+
+        if (playerBody == null) return;
+
+        Debug.Log("Enough coins! Starting friend rescue.");
+
         started = true;
         StartCoroutine(Run());
     }
+
 
     private void LateUpdate()
     {

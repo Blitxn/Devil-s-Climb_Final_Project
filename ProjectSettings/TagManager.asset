@@ -11,6 +11,7 @@ TagManager:
   - Trap
   - Dagger
   - BreakableWall
+  - CheckPoint
   layers:
   - Default
   - TransparentFX
