@@ -110,7 +110,6 @@ public class UIManager : MonoBehaviour
             SceneManager.GetActiveScene().buildIndex
         );
     }
-
     // Return to Main Menu
     public void MainMenu()
     {
