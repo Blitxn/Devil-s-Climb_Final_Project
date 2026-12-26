@@ -1,34 +1,40 @@
+
 using UnityEngine;
 
 public class MainMenuController : MonoBehaviour
 {
-    public GameObject playButton;
-    public GameObject quitButton;
+    public GameObject menuUI;
+    public GameObject howToPlayPanel;
 
     void Start()
     {
-        // Freeze the game when it starts
         Time.timeScale = 0f;
 
-        // Show the Play button
-        playButton.SetActive(true);
-        quitButton.SetActive(true);
+        menuUI.SetActive(true);
+        howToPlayPanel.SetActive(false);
     }
 
     public void PlayGame()
     {
-        // Hide the Play button
-        playButton.SetActive(false);
-        quitButton.SetActive(false);
-
-        // Allow the game to run
+        menuUI.SetActive(false);
         Time.timeScale = 1f;
 
         Debug.Log("Game Started!");
     }
+
     public void QuitGame()
     {
         Debug.Log("Quit Game!");
         Application.Quit();
+    }
+
+    public void ShowHowToPlay()
+    {
+        howToPlayPanel.SetActive(true);
+    }
+
+    public void BackToMenu()
+    {
+        howToPlayPanel.SetActive(false);
     }
 }
