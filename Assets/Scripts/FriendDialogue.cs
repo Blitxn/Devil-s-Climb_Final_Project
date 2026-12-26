@@ -160,7 +160,10 @@ public class FriendRescueSequence : MonoBehaviour
 
     private void FollowTarget(Bubble b)
     {
-        if (b.root.activeSelf && b.follow != null)
+        if (b == null || b.root == null || b.follow == null)
+            return;
+
+        if (b.root.activeSelf)
         {
             b.root.transform.position = b.follow.position + b.offset;
         }

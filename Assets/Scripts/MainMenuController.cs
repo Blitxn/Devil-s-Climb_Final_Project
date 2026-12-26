@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class MainMenuController : MonoBehaviour
@@ -10,13 +9,18 @@ public class MainMenuController : MonoBehaviour
     {
         Time.timeScale = 0f;
 
-        menuUI.SetActive(true);
-        howToPlayPanel.SetActive(false);
+        if (menuUI != null)
+            menuUI.SetActive(true);
+
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
     }
 
     public void PlayGame()
     {
-        menuUI.SetActive(false);
+        if (menuUI != null)
+            menuUI.SetActive(false);
+
         Time.timeScale = 1f;
 
         Debug.Log("Game Started!");
@@ -30,11 +34,13 @@ public class MainMenuController : MonoBehaviour
 
     public void ShowHowToPlay()
     {
-        howToPlayPanel.SetActive(true);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(true);
     }
 
     public void BackToMenu()
     {
-        howToPlayPanel.SetActive(false);
+        if (howToPlayPanel != null)
+            howToPlayPanel.SetActive(false);
     }
 }
