@@ -41,7 +41,6 @@ public class UIManager : MonoBehaviour
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
-        UpdateCoinCounter(0);
     }
 
     // Update timer display

@@ -18,7 +18,8 @@ public class PlayerController : MonoBehaviour
     bool hasCheckpoint = false;
 
     [Header("Items")]
-    public int coins = 0;
+    // Read-only view of the shared PlayerInventory coin balance.
+    public int coins => inventory != null ? inventory.coins : 0;
     public bool hasDagger = false;
     public float attackRange = 2f;
 
@@ -27,7 +28,7 @@ public class PlayerController : MonoBehaviour
 
     Rigidbody2D rb;
     Collider2D col;
-    PlayerInventory quest;              // the NPC/chest inventory (optional)
+    PlayerInventory inventory;           // single source of truth for coins and quest items
     ContactFilter2D groundFilter;
     RaycastHit2D[] hits = new RaycastHit2D[5];
 
@@ -41,13 +42,18 @@ public class PlayerController : MonoBehaviour
     Vector3 startPos;
 
     // The dagger counts if it came from the chest (PlayerInventory) or was picked up directly.
-    bool HasDagger => hasDagger || (quest != null && quest.hasDagger);
+    bool HasDagger => hasDagger || (inventory != null && inventory.hasDagger);
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
-        quest = FindFirstObjectByType<PlayerInventory>();
+        inventory = GetComponent<PlayerInventory>();
+        if (inventory == null)
+            inventory = GetComponentInChildren<PlayerInventory>();
+
+        if (inventory == null)
+            Debug.LogError("PlayerInventory is missing from the Player. Add it to the Player GameObject.");
 
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -200,6 +206,15 @@ public class PlayerController : MonoBehaviour
         Debug.Log("Health: " + health);
 
         if (health <= 0) Die();
+    }
+    public void FallIntoDeathZone()
+    {
+        Debug.Log("[Player] Fell into DeathZone!");
+
+        // Bypass temporary invincibility.
+        health = 0;
+
+        Die();
     }
 
     void Die()

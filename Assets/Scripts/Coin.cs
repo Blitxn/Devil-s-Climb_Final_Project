@@ -11,29 +11,21 @@ public class Coin : MonoBehaviour
     {
         if (collected) return;
 
-        PlayerController player =
-            other.GetComponentInParent<PlayerController>();
+        // PlayerInventory is attached to the player root in this project.
+        PlayerInventory inventory = other.GetComponentInParent<PlayerInventory>();
+        if (inventory == null) return;
 
-        if (player == null) return;
+        if (value <= 0)
+        {
+            Debug.LogWarning("Coin value must be greater than zero: " + name);
+            return;
+        }
 
         collected = true;
-
-        player.coins += value;
-
-        Debug.Log("Coins: " + player.coins);
-
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.UpdateCoinCounter(player.coins);
-        }
+        inventory.AddCoins(value);
 
         if (collectSound != null)
-        {
-            AudioSource.PlayClipAtPoint(
-                collectSound,
-                transform.position
-            );
-        }
+            AudioSource.PlayClipAtPoint(collectSound, transform.position);
 
         Destroy(gameObject);
     }

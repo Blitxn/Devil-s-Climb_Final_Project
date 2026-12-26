@@ -4,7 +4,7 @@ using UnityEngine;
 public class NPCTrader : Interactable
 {
     public int coinsRequired = 15;
-    bool traded;
+    private bool traded;
 
     protected override void OnPlayerEnter(PlayerInventory inv)
     {
@@ -19,17 +19,22 @@ public class NPCTrader : Interactable
             return;
         }
 
-        if (inv.coins >= coinsRequired)
-        {
-            inv.RemoveCoins(coinsRequired);   // NPC takes all the coins
-            inv.hasKey = true;                // ...and gives the key
-            traded = true;
-            Say("Great, you got all the coins! Here is the key. Open the chest!");
-        }
-        else
+        if (inv.coins < coinsRequired)
         {
             int left = coinsRequired - inv.coins;
             Say($"Go collect more coins! You need {coinsRequired}. ({inv.coins}/{coinsRequired}, {left} left)");
+            return;
         }
+
+        // Spend from the same PlayerInventory balance used by coin pickups.
+        if (!inv.RemoveCoins(coinsRequired))
+        {
+            Say("Not enough coins. Please collect more!");
+            return;
+        }
+
+        inv.hasKey = true;
+        traded = true;
+        Say("Great, you got all the coins! Here is the key. Open the chest!");
     }
 }
