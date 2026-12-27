@@ -73,4 +73,4 @@ VI. Assets
 • Dungeon sprites and sound effects: Free Pixel Platformer Haunted Castle Tileset (16x16) & Pixel SFX Free - 8-bit Sounds Sampler
 
 VII. Gameplay Video
-Gameplay demonstration: [add your YouTube link]
+Gameplay demonstration: [https://youtu.be/J0cW9oTC6Yo?si=nI0_rdRbdflCFrCp]
