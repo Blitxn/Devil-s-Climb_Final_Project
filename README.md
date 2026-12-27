@@ -1,5 +1,4 @@
 Devil’s Climb
-Kaing Soukeang, Phon Sovan Ey, Noy Sokbolen
 
 I. Game Overview
 • Game Title: Devil’s Climb
