@@ -1,3 +1,5 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,18 +19,34 @@ public class PlayerController : MonoBehaviour
     Vector3 savedCheckpointPosition;
     bool hasCheckpoint = false;
 
+    [Header("Lives Display")]
+    public TMP_Text livesText;
+    SpriteRenderer[] parts;
+    Color[] normalColors;
+
+    [Header("Sounds")]
+    public AudioClip coinSound;
+    public AudioClip hurtSound;
+    public AudioClip breakSound;
+    public AudioClip jumpSound;
+    public AudioClip teleportSound;
+
+    [Header("Drop In")]
+    public float dropHeight = 2f;
+    AudioSource sfx;
+    int lastCoins;
+
     [Header("Items")]
-    // Read-only view of the shared PlayerInventory coin balance.
     public int coins => inventory != null ? inventory.coins : 0;
     public bool hasDagger = false;
     public float attackRange = 2f;
 
     [Header("Debug")]
-    public bool debugMovement = false;  // tick this to print movement info in the Console
+    public bool debugMovement = false;
 
     Rigidbody2D rb;
     Collider2D col;
-    PlayerInventory inventory;           // single source of truth for coins and quest items
+    PlayerInventory inventory;
     ContactFilter2D groundFilter;
     RaycastHit2D[] hits = new RaycastHit2D[5];
 
@@ -41,7 +59,6 @@ public class PlayerController : MonoBehaviour
     float nextPoisonTick;
     Vector3 startPos;
 
-    // The dagger counts if it came from the chest (PlayerInventory) or was picked up directly.
     bool HasDagger => hasDagger || (inventory != null && inventory.hasDagger);
 
     void Awake()
@@ -53,7 +70,7 @@ public class PlayerController : MonoBehaviour
             inventory = GetComponentInChildren<PlayerInventory>();
 
         if (inventory == null)
-            Debug.LogError("PlayerInventory is missing from the Player. Add it to the Player GameObject.");
+            Debug.LogError("PlayerInventory is missing from the Player.");
 
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -62,19 +79,39 @@ public class PlayerController : MonoBehaviour
         startPos = transform.position;
         health = maxHealth;
 
-        // Zero friction: the player never sticks to walls or catches on seams between floor tiles.
         col.sharedMaterial = new PhysicsMaterial2D("NoFriction") { friction = 0f, bounciness = 0f };
 
         groundFilter = new ContactFilter2D();
-        groundFilter.useTriggers = false;   // ladders, coins, traps don't count as ground
+        groundFilter.useTriggers = false;
+
+        parts = GetComponentsInChildren<SpriteRenderer>(true);
+        normalColors = new Color[parts.Length];
+        for (int i = 0; i < parts.Length; i++)
+            normalColors[i] = parts[i].color;
+
+        // Adds a speaker automatically if the player has none.
+        sfx = GetComponent<AudioSource>();
+        if (sfx == null) sfx = gameObject.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+
+        ShowLives();
+    }
+
+    void Start()
+    {
+        lastCoins = coins;
     }
 
     void Update()
     {
+        // Play a sound whenever the coin number goes up.
+        if (coins > lastCoins && coinSound != null)
+            sfx.PlayOneShot(coinSound);
+        lastCoins = coins;
+
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        // ---------- Input ----------
         float h = 0f;
         if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) h = -1f;
         if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) h = 1f;
@@ -86,11 +123,9 @@ public class PlayerController : MonoBehaviour
         bool jumpPressed = kb.spaceKey.wasPressedThisFrame;
         bool attackPressed = kb.fKey.wasPressedThisFrame;
 
-        // Face the direction of movement
         if (h > 0.01f) transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, 1f);
         if (h < -0.01f) transform.localScale = new Vector3(-Mathf.Abs(transform.localScale.x), transform.localScale.y, 1f);
 
-        // ---------- Ladder climbing ----------
         if (onLadder && Mathf.Abs(v) > 0.01f) climbing = true;
         if (!onLadder) climbing = false;
 
@@ -99,30 +134,40 @@ public class PlayerController : MonoBehaviour
             rb.gravityScale = 0f;
             rb.linearVelocity = new Vector2(h * moveSpeed * 0.5f, v * climbSpeed);
 
-            // Jump off the ladder
             if (jumpPressed)
             {
                 climbing = false;
                 rb.gravityScale = defaultGravity;
                 rb.linearVelocity = new Vector2(h * moveSpeed, jumpForce);
+                if (jumpSound != null) sfx.PlayOneShot(jumpSound);
             }
         }
         else
         {
             rb.gravityScale = defaultGravity;
-            // Only set X, so springs and gravity keep control of Y
             rb.linearVelocity = new Vector2(h * moveSpeed, rb.linearVelocity.y);
 
             if (jumpPressed && IsGrounded())
+            {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                if (jumpSound != null) sfx.PlayOneShot(jumpSound);
+            }
         }
 
         if (debugMovement && h != 0f)
             Debug.Log($"[Player] h={h}  velocityX={rb.linearVelocity.x:F2}  grounded={IsGrounded()}");
 
-        // ---------- Dagger attack ----------
         if (HasDagger && attackPressed)
             Attack();
+    }
+
+    // Called by the Play button: lifts the player so they fall into place.
+    public void DropIn()
+    {
+        Vector3 above = startPos + Vector3.up * dropHeight;
+        transform.position = above;
+        rb.position = above;
+        rb.linearVelocity = Vector2.zero;
     }
 
     bool IsGrounded()
@@ -140,11 +185,11 @@ public class PlayerController : MonoBehaviour
             {
                 Destroy(c.gameObject);
                 Debug.Log("Wall destroyed!");
+                if (breakSound != null) sfx.PlayOneShot(breakSound);
             }
         }
     }
 
-    // ---------- Triggers ----------
     void OnTriggerEnter2D(Collider2D other)
     {
         Debug.Log("Player touched: " + other.name);
@@ -157,15 +202,11 @@ public class PlayerController : MonoBehaviour
             respawnPoint = other.transform;
             savedCheckpointPosition = other.transform.position;
             hasCheckpoint = true;
-
-            Debug.Log("Checkpoint updated: " + other.name);
-            Debug.Log("Saved position: " + savedCheckpointPosition);
         }
 
         if (other.CompareTag("Dagger"))
         {
             hasDagger = true;
-            Debug.Log("Picked up the dagger!");
             Destroy(other.gameObject);
         }
 
@@ -196,24 +237,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- Health ----------
     public void TakeDamage(int amount)
     {
         if (Time.time < invincibleUntil) return;
 
         health -= amount;
         invincibleUntil = Time.time + invincibleTime;
-        Debug.Log("Health: " + health);
+        ShowLives();
+        StartCoroutine(FlashRed());
+
+        if (hurtSound != null) sfx.PlayOneShot(hurtSound);
 
         if (health <= 0) Die();
     }
+
     public void FallIntoDeathZone()
     {
-        Debug.Log("[Player] Fell into DeathZone!");
-
-        // Bypass temporary invincibility.
         health = 0;
-
         Die();
     }
 
@@ -223,9 +263,6 @@ public class PlayerController : MonoBehaviour
         ladderCount = 0;
         climbing = false;
 
-        Debug.Log("Has checkpoint: " + hasCheckpoint);
-        Debug.Log("Saved position: " + savedCheckpointPosition);
-
         transform.position = hasCheckpoint
             ? savedCheckpointPosition
             : startPos;
@@ -233,6 +270,23 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.gravityScale = defaultGravity;
 
-        Debug.Log("Player respawned at checkpoint!");
+        ShowLives();
+        if (teleportSound != null) sfx.PlayOneShot(teleportSound);
+    }
+
+    void ShowLives()
+    {
+        if (livesText != null) livesText.text = "Lives: " + health;
+    }
+
+    IEnumerator FlashRed()
+    {
+        for (int i = 0; i < parts.Length; i++)
+            parts[i].color = new Color(1f, 0.2f, 0.2f, normalColors[i].a);
+
+        yield return new WaitForSeconds(0.3f);
+
+        for (int i = 0; i < parts.Length; i++)
+            parts[i].color = normalColors[i];
     }
 }
