@@ -1,18 +1,22 @@
 Devil’s Climb
 
 I. Game Overview
+
 • Game Title: Devil’s Climb
 • Genre: 2D Platformer
 • Unity Version: 6.3 (Editor version 6000.3.8f1)
 • Platform: PC (Windows, macOS)
 
 1.1 Game Objective
+
 Devil’s Climb is a 2D platform game where the player controls a young warrior who climbs through the floors of a dangerous dungeon to rescue her captured friends. Along the way, players collect coins, climb ladders, avoid traps, and solve a short item quest. The level is completed by reaching the friends and rescuing them.
 
 1.2 Storyline
+
 A group of friends has been trapped at the top of the Devil’s dungeon. Only one warrior is left to save them. Each floor is filled with spikes, darts, saws, and hidden traps. She must climb carefully, find the key and the dagger, and bring her friends home.
 
 1.3 Core Features
+
 • Player Movement: Run, jump, and climb ladders.
 • Follow Camera: The camera follows the player through the level.
 • Traps and Obstacles: Spikes, hidden spikes, springs, darts, saws, pendulums, poison, and disappearing platforms.
@@ -24,6 +28,7 @@ A group of friends has been trapped at the top of the Devil’s dungeon. Only on
 • Game UI: Main menu, coin and lives display, and win screen with Play Again.
 
 II. Game Rules
+
 1.  Climb from the starting door to the friends at the top.
 2.  Collect coins along the way.
 3.  Trade 15 coins with the trader to get the key.
@@ -34,6 +39,7 @@ II. Game Rules
 8.  Rescue the friends to win the game.
 
 III. Game Controls
+
 Key	Action
 A / Left Arrow	Move left
 D / Right Arrow	Move right
@@ -45,6 +51,7 @@ E	Talk, open chest, rescue friends
 IV. Setup and Play Instructions
 
 1. Setup
+   
 1.  Download or clone the project from GitHub.
 2.  Open Unity Hub and select Add Project from Disk.
 3.  Select the project folder.
@@ -53,6 +60,7 @@ IV. Setup and Play Instructions
 6.  Press Play to run the game.
 
 2. How to Play
+   
 1.  Select Play from the main menu.
 2.  Use the keyboard to move, jump, and climb.
 3.  Collect coins and complete the item quest.
@@ -61,11 +69,13 @@ IV. Setup and Play Instructions
 
 V. Team Members and Contributions
 Member	Contribution
+
 Kaing Soukeang:	Five-floor design, traps, checkpoints, health, and rescue system.
 Phon Sovan Ey:	Project management, player movement, jumping, ladders, and camera.
 Noy Sokbolen:	UI, pixel art, character animations, music, and sound effects.
 
 VI. Assets
+
 • SPUM: Character sprites.
 • Warrior Free Set: Main playable character.
 • Retro-Fit Adventure (Free 8-Bit Video Game Music): Unity Asset Store, background music.
@@ -73,4 +83,5 @@ VI. Assets
 • Dungeon sprites and sound effects: Free Pixel Platformer Haunted Castle Tileset (16x16) & Pixel SFX Free - 8-bit Sounds Sampler
 
 VII. Gameplay Video
+
 Gameplay demonstration: [https://youtu.be/J0cW9oTC6Yo?si=nI0_rdRbdflCFrCp]
