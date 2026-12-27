@@ -61,9 +61,31 @@ public class FriendRescueSequence : MonoBehaviour
     {
         if (rescueStarted || playerInRange == null || !EPressed())
             return;
+        // Find the player's inventory.
+        PlayerInventory inventory =
+            playerInRange.GetComponent<PlayerInventory>();
 
+        if (inventory == null)
+        {
+            inventory = playerInRange.GetComponentInChildren<PlayerInventory>();
+        }
+
+        if (inventory == null)
+        {
+            Debug.LogError("PlayerInventory not found on player!");
+            return;
+        }
+
+        // Check whether the player owns the key.
+        if (!inventory.hasKey)
+        {
+            Debug.Log("You need to collect 15 coins and buy the key first!");
+            return;
+        }
+        // Key is available. Start rescue.
         rescueStarted = true;
         playerController = playerInRange;
+        Debug.Log("Key confirmed! Starting rescue!");
         StartCoroutine(RescueSequence());
     }
 
