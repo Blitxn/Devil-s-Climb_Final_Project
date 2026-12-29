@@ -18,13 +18,21 @@ A group of friends has been trapped at the top of the Devil’s dungeon. Only on
 1.3 Core Features
 
 • Player Movement: Run, jump, and climb ladders.
+
 • Follow Camera: The camera follows the player through the level.
+
 • Traps and Obstacles: Spikes, hidden spikes, springs, darts, saws, pendulums, poison, and disappearing platforms.
+
 • Coins: Collect coins and track them on screen. Cursed coins hurt the player.
+
 • Item Quest: Trade 15 coins for a key, open the chest to get a dagger, and break the cracked wall.
+
 • Lives and Checkpoints: The player has 3 lives and respawns at a checkpoint.
+
 • Friend Rescue: Press E near the friends to start the ending scene.
+
 • Audio: Background music and sound effects.
+
 • Game UI: Main menu, coin and lives display, and win screen with Play Again.
 
 II. Game Rules
@@ -42,10 +50,15 @@ III. Game Controls
 
 Key	Action
 A / Left Arrow	Move left
+
 D / Right Arrow	Move right
+
 W / Up Arrow	Climb up
+
 S / Down Arrow	Climb down
+
 Space	Jump
+
 E	Talk, open chest, rescue friends
 
 IV. Setup and Play Instructions
