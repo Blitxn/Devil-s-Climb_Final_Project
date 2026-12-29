@@ -84,15 +84,21 @@ V. Team Members and Contributions
 Member	Contribution
 
 Kaing Soukeang:	Five-floor design, traps, checkpoints, health, and rescue system.
+
 Phon Sovan Ey:	Project management, player movement, jumping, ladders, and camera.
+
 Noy Sokbolen:	UI, pixel art, character animations, music, and sound effects.
 
 VI. Assets
 
 • SPUM: Character sprites.
+
 • Warrior Free Set: Main playable character.
+
 • Retro-Fit Adventure (Free 8-Bit Video Game Music): Unity Asset Store, background music.
+
 • TextMesh Pro: Unity package, on-screen text.
+
 • Dungeon sprites and sound effects: Free Pixel Platformer Haunted Castle Tileset (16x16) & Pixel SFX Free - 8-bit Sounds Sampler
 
 VII. Gameplay Video
